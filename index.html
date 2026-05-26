@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solhyd wireframe v1 — Strategische redesign</title>
+<style>
+  /* ---------- Reset + tokens ---------- */
+  *,*::before,*::after { box-sizing: border-box; }
+  :root {
+    --ink: #1a1a1a;
+    --ink-2: #3a3a3a;
+    --mute: #6b6b6b;
+    --mute-2: #9a9a9a;
+    --line: #d8d8d8;
+    --line-2: #ececec;
+    --bg: #ffffff;
+    --soft: #f6f6f4;
+    --soft-2: #efefef;
+    --accent: #1f4f3a;            /* deep wireframe-green for actives, NOT the brand green */
+    --accent-warm: #c97a2a;        /* amber for primary CTA placeholders */
+    --rationale-bg: #fffbef;
+    --rationale-border: #ecd28c;
+    --rationale-num: #8a6712;
+    --mono: 'Roboto Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif;
+    --serif: 'Iowan Old Style', 'Georgia', serif;
+  }
+  html, body { margin:0; padding:0; }
+  body {
+    font-family: var(--sans);
+    background: #f2f2f0;
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ---------- Top toolbar (matches Wooncoop pattern) ---------- */
+  .toolbar {
+    position: sticky; top: 0; z-index: 50;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    padding: 14px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .toolbar-title h1 {
+    font-size: 14px; font-weight: 600; margin: 0; letter-spacing: -0.01em;
+  }
+  .toolbar-title .meta {
+    margin: 2px 0 0 0; font-size: 11px; color: var(--mute);
+  }
+  .toolbar-controls {
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  }
+  .page-tabs {
+    display: flex; gap: 4px; padding: 4px; background: var(--soft-2); border-radius: 8px;
+  }
+  .page-tabs button {
+    appearance: none; background: transparent; border: 0;
+    padding: 6px 12px; font-family: var(--sans); font-size: 12px; font-weight: 500;
+    color: var(--ink-2); cursor: pointer; border-radius: 6px;
+  }
+  .page-tabs button.active {
+    background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+  .page-tabs button:hover:not(.active) { color: var(--ink); }
+
+  .reasoning-toggle {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--mute); cursor: pointer; user-select: none;
+  }
+  .reasoning-toggle input { margin: 0; cursor: pointer; }
+
+  .opener-selector {
+    display: flex; align-items: center; gap: 8px;
+    padding-left: 18px; border-left: 1px solid var(--line);
+  }
+  .opener-selector.hidden { display: none; }
+  .opener-selector label {
+    font-size: 11px; color: var(--mute); font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .opener-selector select {
+    appearance: none; -webkit-appearance: none;
+    background: #fff; border: 1px solid var(--line); border-radius: 6px;
+    padding: 6px 28px 6px 10px; font-family: var(--sans); font-size: 12px; color: var(--ink);
+    cursor: pointer;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'><path d='M2 4l3 3 3-3' stroke='%236b6b6b' stroke-width='1.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat: no-repeat; background-position: right 8px center;
+  }
+
+  /* ---------- Canvas (frame the page) ---------- */
+  .canvas {
+    max-width: 1240px; margin: 0 auto; padding: 28px;
+  }
+  .browser-chrome {
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+    overflow: hidden;
+  }
+  .browser-bar {
+    background: var(--soft-2);
+    border-bottom: 1px solid var(--line);
+    padding: 8px 14px;
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 10px; color: var(--mute);
+  }
+  .browser-bar .dot { width: 9px; height: 9px; border-radius: 50%; background: #d0d0d0; }
+  .browser-bar .url {
+    background: #fff; border: 1px solid var(--line); border-radius: 4px;
+    padding: 3px 10px; margin-left: 8px; flex: 1; max-width: 360px;
+  }
+
+  /* ---------- Wireframe primitives ---------- */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .site-nav {
+    border-bottom: 1px solid var(--line);
+    padding: 16px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px;
+  }
+  .site-nav .logo {
+    font-family: var(--sans); font-weight: 700; letter-spacing: -0.02em;
+    font-size: 15px;
+  }
+  .site-nav .nav-items {
+    display: flex; gap: 22px; color: var(--ink-2);
+  }
+  .site-nav .nav-items a {
+    text-decoration: none; color: inherit; font-weight: 500;
+  }
+  .site-nav .nav-cta {
+    display: flex; gap: 12px; align-items: center;
+  }
+  .site-nav .nav-cta .lang { color: var(--mute); font-family: var(--mono); font-size: 11px; }
+  .site-nav .nav-cta .btn-primary {
+    background: var(--accent); color: #fff; padding: 8px 14px; border-radius: 6px; font-weight: 600;
+    font-size: 12px;
+  }
+
+  .hero {
+    padding: 56px 56px 48px;
+    position: relative;
+    border-bottom: 1px solid var(--line-2);
+  }
+  .hero h2 {
+    font-size: 42px; font-weight: 700; line-height: 1.08; letter-spacing: -0.02em;
+    margin: 0; max-width: 720px; color: var(--ink);
+  }
+  .hero p.subhead {
+    margin: 16px 0 0; max-width: 580px; color: var(--mute); font-size: 15px; line-height: 1.5;
+  }
+  .hero-ctas { margin-top: 28px; display: flex; gap: 12px; }
+  .btn-primary {
+    background: var(--accent-warm); color: #fff; border: 0;
+    padding: 12px 20px; border-radius: 6px; font-weight: 600; font-size: 13px;
+    cursor: pointer;
+  }
+  .btn-secondary {
+    background: transparent; color: var(--ink); border: 1.5px solid var(--ink);
+    padding: 10.5px 18px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer;
+  }
+
+  .placeholder {
+    background:
+      repeating-linear-gradient(
+        135deg,
+        var(--soft) 0,
+        var(--soft) 10px,
+        #ededeb 10px,
+        #ededeb 20px
+      );
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 10px; color: var(--mute);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    min-height: 80px;
+  }
+
+  .section {
+    padding: 48px 56px;
+    border-bottom: 1px solid var(--line-2);
+  }
+  .section-label {
+    font-family: var(--mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--mute); margin-bottom: 10px;
+  }
+  .section h3 {
+    font-size: 24px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 28px;
+  }
+
+  /* numbers strip */
+  .numbers-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+    border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2);
+    background: var(--soft);
+  }
+  .numbers-strip > div {
+    padding: 28px 32px;
+    border-right: 1px solid var(--line-2);
+  }
+  .numbers-strip > div:last-child { border-right: 0; }
+  .numbers-strip .number {
+    font-size: 38px; font-weight: 700; letter-spacing: -0.02em; line-height: 1;
+    color: var(--ink);
+  }
+  .numbers-strip .number .unit { font-size: 18px; font-weight: 500; color: var(--mute); margin-left: 2px; }
+  .numbers-strip .label {
+    margin-top: 8px; font-size: 12px; color: var(--mute);
+    font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.06em;
+  }
+
+  /* 3-step grid */
+  .three-step { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .three-step .step .num {
+    font-family: var(--mono); color: var(--accent); font-size: 12px;
+    margin-bottom: 8px; letter-spacing: 0.06em;
+  }
+  .three-step .step .step-visual {
+    height: 140px; background: var(--soft); border: 1px solid var(--line);
+    border-radius: 6px; margin-bottom: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 10px; color: var(--mute-2); text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .three-step .step h4 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+  .three-step .step p { margin: 0; color: var(--mute); font-size: 13px; }
+
+  /* featured project */
+  .featured-project { display: grid; grid-template-columns: 1.2fr 1fr; gap: 36px; align-items: center; }
+  .featured-project .visual {
+    aspect-ratio: 5/4;
+    background: linear-gradient(135deg, #2a2f33, #3d4448);
+    border-radius: 8px; position: relative; overflow: hidden;
+    display: flex; align-items: flex-end; padding: 20px;
+  }
+  .featured-project .visual::after {
+    content: "[ drone-foto Waals park ]";
+    color: rgba(255,255,255,0.5);
+    font-family: var(--mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    position: absolute; top: 20px; left: 20px;
+  }
+  .featured-project .visual .badge {
+    background: rgba(0,0,0,0.6); color: #fff; padding: 6px 12px; border-radius: 4px;
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em;
+  }
+  .featured-project h4 {
+    margin: 0 0 8px; font-size: 22px; font-weight: 700; letter-spacing: -0.01em;
+  }
+  .featured-project .meta-row {
+    display: flex; gap: 16px; margin-bottom: 18px;
+    font-family: var(--mono); font-size: 11px; color: var(--mute);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .featured-project p { color: var(--ink-2); font-size: 14px; line-height: 1.55; margin: 0 0 22px; }
+  .featured-project .link {
+    color: var(--accent); font-weight: 600; font-size: 13px; text-decoration: none;
+    border-bottom: 1.5px solid var(--accent); padding-bottom: 2px;
+  }
+
+  /* customer quote */
+  .customer-quote {
+    display: grid; grid-template-columns: 110px 1fr; gap: 24px;
+    align-items: center;
+    padding: 36px; background: var(--soft);
+    border: 1px solid var(--line); border-radius: 8px;
+  }
+  .customer-quote .face {
+    width: 110px; height: 110px; border-radius: 50%; background: #d8d4cc;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 9px; color: var(--mute);
+  }
+  .customer-quote .quote-text {
+    font-family: var(--serif);
+    font-size: 22px; line-height: 1.35; color: var(--ink);
+    margin-bottom: 12px; font-style: italic;
+  }
+  .customer-quote .attribution {
+    font-size: 12px; color: var(--mute); font-family: var(--mono); letter-spacing: 0.04em;
+  }
+
+  /* partners logo grid */
+  .logo-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+  .logo-grid > div {
+    height: 56px; background: var(--soft); border: 1px solid var(--line); border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 9px; color: var(--mute-2);
+    letter-spacing: 0.06em;
+  }
+  .partners-block .partners-label-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 16px;
+  }
+  .partners-block .partners-label-row h3 { margin: 0; font-size: 18px; }
+  .partners-block .partners-label-row .sub {
+    font-family: var(--mono); font-size: 11px; color: var(--mute);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .partners-block + .partners-block { margin-top: 32px; }
+
+  /* footer */
+  .site-footer {
+    background: #1a1a1a; color: #d8d8d8; padding: 48px 56px 28px;
+    font-size: 12px;
+  }
+  .site-footer .cols { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px; }
+  .site-footer h5 {
+    font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: #888; margin: 0 0 12px;
+  }
+  .site-footer a { color: #d8d8d8; text-decoration: none; display: block; padding: 3px 0; }
+  .site-footer .mission { font-size: 15px; line-height: 1.5; color: #fff; max-width: 340px; }
+  .site-footer .copyline {
+    margin-top: 36px; padding-top: 20px; border-top: 1px solid #333;
+    color: #888; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px;
+  }
+
+  /* ---------- Hero variants ---------- */
+  .hero-variant { display: none; }
+  .hero-variant.active { display: block; }
+
+  /* Variant A: Statement */
+  .hero-variant-a .hero {
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,255,255,0.92)),
+      linear-gradient(135deg, #c9d4cb, #b4c0b5);
+  }
+
+  /* Variant B: Proof-first */
+  .hero-variant-b .hero {
+    padding: 48px 56px 56px;
+    background: linear-gradient(180deg, #fff 0%, #f6f6f4 100%);
+  }
+  .hero-variant-b .proof-tag {
+    font-family: var(--mono); font-size: 11px; color: var(--mute);
+    text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 22px;
+  }
+  .hero-variant-b .hero h2 {
+    font-size: 32px; line-height: 1.22; font-weight: 700; letter-spacing: -0.02em;
+    color: var(--ink); max-width: 820px;
+    display: flex; flex-direction: column; gap: 6px;
+    margin: 0;
+  }
+  .hero-variant-b .hero h2 span {
+    border-left: 3px solid var(--accent); padding-left: 18px;
+  }
+  .hero-variant-b .hero p.subhead {
+    margin-top: 26px;
+  }
+
+  /* Variant C: Project-first */
+  .hero-variant-c .hero {
+    padding: 0;
+    background: transparent;
+    border-bottom: 0;
+  }
+  .hero-variant-c .hero-cinema {
+    aspect-ratio: 21/9;
+    background: linear-gradient(180deg, rgba(0,0,0,0.1) 30%, rgba(0,0,0,0.7) 100%), linear-gradient(135deg, #2a2f33, #4a5358);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 48px 56px 36px;
+    color: #fff; position: relative;
+  }
+  .hero-variant-c .hero-cinema::before {
+    content: "[ achtergrond: drone-footage Waals park, low-loop ]";
+    position: absolute; top: 24px; left: 56px;
+    font-family: var(--mono); font-size: 10px;
+    color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .hero-variant-c .hero-cinema .tag {
+    font-family: var(--mono); font-size: 11px; color: rgba(255,255,255,0.7);
+    margin-bottom: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .hero-variant-c .hero-cinema h2 {
+    font-size: 44px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em;
+    margin: 0; max-width: 720px;
+  }
+  .hero-variant-c .hero-cinema .ctas { margin-top: 24px; display: flex; gap: 12px; }
+  .hero-variant-c .hero-cinema .btn-primary { background: var(--accent-warm); }
+  .hero-variant-c .hero-cinema .btn-secondary {
+    color: #fff; border-color: #fff;
+  }
+  .hero-variant-c .below-hero {
+    padding: 36px 56px;
+    background: var(--soft);
+    border-bottom: 1px solid var(--line-2);
+  }
+  .hero-variant-c .below-hero p {
+    margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink-2); max-width: 700px;
+  }
+
+  /* ---------- Solutions page ---------- */
+  .breadcrumb {
+    padding: 14px 56px; border-bottom: 1px solid var(--line-2);
+    font-family: var(--mono); font-size: 11px; color: var(--mute);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .solution-hero {
+    padding: 56px;
+  }
+  .solution-hero .audience-tag {
+    font-family: var(--mono); font-size: 11px; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 14px;
+  }
+  .solution-hero h2 {
+    font-size: 38px; line-height: 1.12; letter-spacing: -0.02em; margin: 0 0 18px;
+    font-weight: 700; max-width: 760px;
+  }
+  .solution-hero p.lead {
+    font-size: 16px; color: var(--mute); line-height: 1.6; max-width: 640px; margin: 0;
+  }
+
+  .economics-snapshot {
+    padding: 48px 56px;
+    background: var(--soft);
+    border-bottom: 1px solid var(--line-2);
+  }
+  .economics-snapshot h3 { font-size: 20px; margin: 0 0 24px; }
+  .econ-table {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    overflow: hidden;
+  }
+  .econ-table > div {
+    padding: 24px; border-right: 1px solid var(--line-2);
+  }
+  .econ-table > div:last-child { border-right: 0; }
+  .econ-table .label {
+    font-family: var(--mono); font-size: 10px; color: var(--mute);
+    text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px;
+  }
+  .econ-table .value {
+    font-size: 24px; font-weight: 700; letter-spacing: -0.01em;
+  }
+  .econ-table .note {
+    margin-top: 6px; font-size: 12px; color: var(--mute);
+  }
+
+  .tech-fit { display: grid; grid-template-columns: 1fr 1.2fr; gap: 36px; }
+  .tech-fit ul { padding-left: 18px; margin: 0; }
+  .tech-fit ul li { margin-bottom: 8px; color: var(--ink-2); font-size: 14px; }
+
+  .sales-contact {
+    display: grid; grid-template-columns: 80px 1fr auto; gap: 20px; align-items: center;
+    padding: 32px;
+    background: var(--accent); color: #fff; border-radius: 8px;
+  }
+  .sales-contact .face {
+    width: 80px; height: 80px; border-radius: 50%; background: rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 9px; color: rgba(255,255,255,0.6);
+  }
+  .sales-contact h4 { margin: 0 0 4px; font-size: 18px; }
+  .sales-contact .role { font-family: var(--mono); font-size: 11px; opacity: 0.7; letter-spacing: 0.04em; }
+  .sales-contact .btn-light {
+    background: #fff; color: var(--accent); padding: 12px 20px; border-radius: 6px;
+    font-weight: 600; font-size: 13px;
+  }
+
+  /* Solutions variants */
+  .sol-variant { display: none; }
+  .sol-variant.active { display: block; }
+  .sol-variant-b .reference-case {
+    padding: 0;
+    background: #1a1a1a; color: #fff;
+  }
+  .sol-variant-b .reference-case .ref-visual {
+    aspect-ratio: 21/9;
+    background: linear-gradient(135deg, #34393d, #5c656b);
+    position: relative;
+  }
+  .sol-variant-b .reference-case .ref-visual::after {
+    content: "[ projectfoto Wallonie ]"; position: absolute; top: 20px; left: 24px;
+    font-family: var(--mono); font-size: 10px; color: rgba(255,255,255,0.4);
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .sol-variant-b .reference-case .ref-body { padding: 48px 56px; }
+  .sol-variant-b .reference-case .audience-tag {
+    color: var(--accent-warm); font-family: var(--mono); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px;
+  }
+  .sol-variant-b .reference-case h2 {
+    font-size: 38px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 16px; max-width: 720px;
+  }
+  .sol-variant-b .reference-case p.lead {
+    font-size: 16px; line-height: 1.6; max-width: 620px; color: rgba(255,255,255,0.75); margin: 0;
+  }
+
+  /* ---------- Project case page ---------- */
+  .case-hero {
+    padding: 48px 56px 32px;
+  }
+  .case-hero .case-meta {
+    display: flex; gap: 14px; margin-bottom: 20px;
+    font-family: var(--mono); font-size: 11px; color: var(--mute);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .case-hero .case-meta span {
+    padding: 4px 10px; background: var(--soft); border-radius: 4px;
+  }
+  .case-hero h2 { font-size: 38px; line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 12px; }
+  .case-hero p.lede { font-size: 18px; line-height: 1.5; color: var(--mute); max-width: 720px; margin: 0; }
+
+  .case-gallery {
+    display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: repeat(2, 240px);
+    gap: 8px;
+    padding: 0 56px 48px;
+  }
+  .case-gallery > div { background: linear-gradient(135deg, #3a4044, #5a6266); border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 10px; color: rgba(255,255,255,0.5); letter-spacing: 0.06em;
+  }
+  .case-gallery > div:first-child { grid-row: 1 / 3; }
+
+  .case-stats {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: var(--soft); border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2);
+  }
+  .case-stats > div {
+    padding: 28px 32px; border-right: 1px solid var(--line-2);
+  }
+  .case-stats > div:last-child { border-right: 0; }
+  .case-stats .number { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+  .case-stats .label {
+    font-family: var(--mono); font-size: 10px; color: var(--mute);
+    text-transform: uppercase; letter-spacing: 0.06em; margin-top: 6px;
+  }
+
+  .case-body {
+    display: grid; grid-template-columns: 2fr 1fr; gap: 56px;
+    padding: 48px 56px;
+  }
+  .case-body .case-text h3 { font-size: 20px; margin: 0 0 12px; }
+  .case-body .case-text p { color: var(--ink-2); margin: 0 0 18px; line-height: 1.65; }
+  .case-body .case-text .h3-spaced { margin-top: 28px; }
+
+  .case-sidebar .info-card {
+    border: 1px solid var(--line); border-radius: 8px; padding: 24px;
+    margin-bottom: 16px; background: var(--soft);
+  }
+  .case-sidebar .info-card h5 {
+    font-family: var(--mono); font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--mute); margin: 0 0 12px;
+  }
+  .case-sidebar .info-card ul { margin: 0; padding-left: 16px; font-size: 13px; }
+  .case-sidebar .info-card ul li { margin-bottom: 4px; color: var(--ink-2); }
+  .case-sidebar .info-card.partners { background: #fff; }
+  .case-sidebar .info-card.partners .partner-row {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+  }
+  .case-sidebar .info-card.partners .partner-row .l-box {
+    width: 28px; height: 28px; background: var(--soft); border-radius: 4px;
+  }
+  .case-sidebar .info-card.partners .partner-row span {
+    font-size: 13px; color: var(--ink-2);
+  }
+
+  /* ---------- Technology page ---------- */
+  .tech-hero {
+    padding: 56px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center;
+  }
+  .tech-hero h2 { font-size: 36px; line-height: 1.12; letter-spacing: -0.02em; margin: 0 0 16px; }
+  .tech-hero p { color: var(--mute); font-size: 15px; line-height: 1.6; margin: 0 0 24px; }
+  .tech-hero .anim {
+    aspect-ratio: 4/3; background: var(--soft); border: 1px solid var(--line);
+    border-radius: 8px; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 8px;
+  }
+  .tech-hero .anim::before {
+    content: "▶";
+    font-size: 32px; color: var(--mute);
+  }
+  .tech-hero .anim::after {
+    content: "[ 45 sec animatie: lucht → splitsing → waterstof ]";
+    font-family: var(--mono); font-size: 10px; color: var(--mute);
+    text-transform: uppercase; letter-spacing: 0.06em; max-width: 280px; text-align: center;
+  }
+
+  .spec-table {
+    border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+  }
+  .spec-table .spec-row {
+    display: grid; grid-template-columns: 1.5fr 2fr; gap: 24px;
+    padding: 14px 24px; border-bottom: 1px solid var(--line-2);
+  }
+  .spec-table .spec-row:last-child { border-bottom: 0; }
+  .spec-table .spec-row:nth-child(odd) { background: var(--soft); }
+  .spec-table .spec-row .key {
+    font-family: var(--mono); font-size: 11px; color: var(--mute);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .spec-table .spec-row .val { font-weight: 500; }
+
+  .compare-table { display: grid; grid-template-columns: 1.2fr repeat(4, 1fr); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .compare-table > div { padding: 14px 16px; border-right: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
+  .compare-table > div:nth-child(5n) { border-right: 0; }
+  .compare-table > div.header { background: var(--ink); color: #fff; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .compare-table > div.row-label { font-family: var(--mono); font-size: 11px; color: var(--mute); text-transform: uppercase; letter-spacing: 0.06em; }
+  .compare-table > div.solhyd { background: rgba(31, 79, 58, 0.06); font-weight: 600; }
+
+  .downloads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .downloads .download-card {
+    border: 1px solid var(--line); border-radius: 8px; padding: 20px;
+    background: #fff;
+  }
+  .downloads .download-card .icon {
+    width: 40px; height: 40px; border-radius: 6px; background: var(--soft);
+    margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 9px; color: var(--mute);
+  }
+  .downloads .download-card h4 { margin: 0 0 6px; font-size: 14px; }
+  .downloads .download-card p { margin: 0 0 12px; font-size: 12px; color: var(--mute); }
+  .downloads .download-card .meta {
+    font-family: var(--mono); font-size: 10px; color: var(--mute-2);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .downloads .download-card.gated { background: var(--soft); border-style: dashed; }
+  .downloads .download-card.gated .meta { color: var(--accent-warm); }
+
+  /* ---------- Project-formulier wizard ---------- */
+  .wizard-page { background: var(--soft); padding: 48px 56px; }
+  .wizard-header { max-width: 720px; margin: 0 auto 32px; text-align: center; }
+  .wizard-header h2 { font-size: 28px; margin: 0 0 8px; }
+  .wizard-header p { color: var(--mute); margin: 0; }
+  .progress-bar {
+    max-width: 720px; margin: 0 auto 28px;
+    display: flex; gap: 8px;
+  }
+  .progress-bar .step-pill {
+    flex: 1; padding: 10px 14px;
+    background: #fff; border: 1px solid var(--line); border-radius: 6px;
+    font-family: var(--mono); font-size: 10px; color: var(--mute);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .progress-bar .step-pill.active {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+  .progress-bar .step-pill.done {
+    background: rgba(31, 79, 58, 0.1); color: var(--accent); border-color: var(--accent);
+  }
+  .progress-bar .step-pill .num {
+    font-weight: 700; margin-right: 8px;
+  }
+  .wizard-card {
+    max-width: 720px; margin: 0 auto;
+    background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 36px;
+  }
+  .wizard-card .step-title {
+    font-family: var(--mono); font-size: 10px; color: var(--mute);
+    text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;
+  }
+  .wizard-card h3 { margin: 0 0 24px; font-size: 22px; letter-spacing: -0.01em; }
+  .wizard-card .field { margin-bottom: 18px; }
+  .wizard-card .field label {
+    display: block; font-size: 12px; color: var(--ink-2); margin-bottom: 6px; font-weight: 500;
+  }
+  .wizard-card .field label .req { color: var(--accent-warm); }
+  .wizard-card .field input,
+  .wizard-card .field select,
+  .wizard-card .field textarea {
+    width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 6px;
+    font-family: var(--sans); font-size: 13px;
+    background: #fff;
+  }
+  .wizard-card .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .wizard-card .field-help { font-size: 11px; color: var(--mute); margin-top: 4px; }
+  .wizard-card .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .wizard-card .choice {
+    border: 1px solid var(--line); border-radius: 6px; padding: 14px;
+    cursor: pointer; font-size: 13px;
+  }
+  .wizard-card .choice.selected {
+    border-color: var(--accent); background: rgba(31,79,58,0.04);
+  }
+  .wizard-card .choice .choice-title { font-weight: 600; margin-bottom: 2px; }
+  .wizard-card .choice .choice-sub { color: var(--mute); font-size: 11px; }
+  .wizard-actions { display: flex; justify-content: space-between; margin-top: 28px; }
+  .wizard-actions .btn-back { color: var(--mute); background: transparent; border: 0; cursor: pointer; font-size: 13px; }
+  .wizard-actions .btn-next {
+    background: var(--accent); color: #fff; border: 0; padding: 11px 22px; border-radius: 6px;
+    font-weight: 600; font-size: 13px; cursor: pointer;
+  }
+  .wizard-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px;
+    max-width: 1240px; margin: 0 auto;
+  }
+  .wizard-grid .wizard-card { max-width: none; padding: 28px; }
+  .wizard-grid .wizard-card h3 { font-size: 18px; margin-bottom: 18px; }
+
+  /* ---------- Rationale annotations ---------- */
+  .rationale-marker {
+    position: absolute;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--rationale-num);
+    color: #fff;
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    z-index: 5;
+  }
+  body.show-rationale .rationale-pin { display: block; }
+  .rationale-pin { display: none; }
+
+  body:not(.show-rationale) .rationale-callout { display: none; }
+  .rationale-callout {
+    margin: 28px 56px;
+    background: var(--rationale-bg);
+    border: 1px solid var(--rationale-border);
+    border-radius: 8px;
+    padding: 18px 22px;
+    position: relative;
+  }
+  .rationale-callout .badge {
+    display: inline-block;
+    background: var(--rationale-num); color: #fff;
+    width: 22px; height: 22px; border-radius: 50%;
+    font-family: var(--mono); font-size: 10px; font-weight: 700;
+    text-align: center; line-height: 22px;
+    margin-right: 10px; vertical-align: middle;
+  }
+  .rationale-callout strong {
+    font-size: 13px; letter-spacing: -0.01em;
+  }
+  .rationale-callout p {
+    margin: 6px 0 0 32px; color: var(--ink-2); font-size: 13px; line-height: 1.55;
+  }
+  .rationale-callout p + p { margin-top: 8px; }
+
+  /* Page-rationale block at the top of each page */
+  .page-rationale {
+    background: var(--rationale-bg);
+    border-bottom: 1px solid var(--rationale-border);
+    padding: 18px 28px;
+    display: none;
+  }
+  body.show-rationale .page-rationale { display: block; }
+  .page-rationale h4 {
+    margin: 0 0 6px; font-size: 13px; color: var(--rationale-num);
+    font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .page-rationale p {
+    margin: 0; font-size: 13px; color: var(--ink-2); max-width: 920px; line-height: 1.55;
+  }
+
+  /* ---------- Welcome / intro panel ---------- */
+  .intro-panel {
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 28px 32px; margin-bottom: 28px;
+  }
+  .intro-panel h2 { margin: 0 0 6px; font-size: 18px; }
+  .intro-panel p { margin: 0; color: var(--mute); font-size: 13px; line-height: 1.6; max-width: 760px; }
+  .intro-panel .legend {
+    margin-top: 16px; display: flex; gap: 20px; flex-wrap: wrap;
+    font-family: var(--mono); font-size: 11px; color: var(--mute);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .intro-panel .legend span {
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .intro-panel .legend .dot-warm,
+  .intro-panel .legend .dot-dark,
+  .intro-panel .legend .dot-bg {
+    width: 10px; height: 10px; border-radius: 2px;
+  }
+  .intro-panel .legend .dot-warm { background: var(--accent-warm); }
+  .intro-panel .legend .dot-dark { background: var(--accent); }
+  .intro-panel .legend .dot-bg { background: var(--rationale-bg); border: 1px solid var(--rationale-border); }
+
+  /* ---------- Small utility ---------- */
+  .pos { position: relative; }
+</style>
+</head>
+<body>
+
+<!-- ========== TOP TOOLBAR ========== -->
+<header class="toolbar">
+  <div class="toolbar-title">
+    <h1>Solhyd wireframe v1 — Strategische redesign</h1>
+    <p class="meta">Gebaseerd op UX-strategie-document. Lo-fi, structureel niet visueel. Toggle pagina's en hero-varianten om de denkkeuzes te zien.</p>
+  </div>
+  <div class="toolbar-controls">
+    <div class="page-tabs" id="page-tabs">
+      <button class="active" data-page="home">Homepage</button>
+      <button data-page="solutions">Solutions</button>
+      <button data-page="case">Project-case</button>
+      <button data-page="tech">Technology</button>
+      <button data-page="wizard">Project-wizard</button>
+    </div>
+    <label class="reasoning-toggle">
+      <input type="checkbox" id="reasoning">
+      Toon redenering
+    </label>
+    <div class="opener-selector" id="hero-selector">
+      <label>Home-opener</label>
+      <select id="hero-variant">
+        <option value="a">A · Statement-first</option>
+        <option value="b">B · Proof-first</option>
+        <option value="c">C · Project-first (cinema)</option>
+      </select>
+    </div>
+    <div class="opener-selector hidden" id="sol-selector">
+      <label>Solutions-opener</label>
+      <select id="sol-variant">
+        <option value="a">A · Outcome-led</option>
+        <option value="b">B · Reference-led</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<main class="canvas">
+
+  <!-- Intro panel: only visible on home page (default landing) -->
+  <div class="intro-panel" id="intro">
+    <h2>Vijf pagina-types, drie concept-varianten voor de hero</h2>
+    <p>
+      Dit prototype toont hoe een nieuwe Solhyd-site eruit zou kunnen zien. Geen finale copy en geen design,
+      wel de architectuur: welke secties in welke volgorde, met welke functie. Schakel hierboven tussen
+      Homepage, Solutions, Project-case, Technology en de Project-wizard.
+      Op de homepage en op Solutions kun je via de selector naast de toggle wisselen tussen concept-varianten.
+      Zet "Toon redenering" aan om per sectie te lezen waarom de keuze zo is gemaakt.
+    </p>
+    <div class="legend">
+      <span><span class="dot-warm"></span>Primary CTA (warm accent)</span>
+      <span><span class="dot-dark"></span>Brand-accent (secondary, links)</span>
+      <span><span class="dot-bg"></span>Redenering (toggle aan)</span>
+    </div>
+  </div>
+
+  <!-- ============================== -->
+  <!-- ========== HOMEPAGE ========== -->
+  <!-- ============================== -->
+  <section class="page active" data-page="home">
+    <div class="browser-chrome">
+      <div class="browser-bar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="url">solhyd.eu</span>
+      </div>
+
+      <div class="page-rationale">
+        <h4>Concept-keuze homepage</h4>
+        <p>
+          Drie heros tegen dezelfde body. De homepage moet binnen vijf seconden de positionering bewijzen.
+          Variant A doet dat met één uitspraak. Variant B met drie verifieerbare proof-claims (geen
+          vanity-cijfers). Variant C met een echt project als cinema-opening. De rest van de pagina
+          (Featured project, Hoe het werkt, Customer voice, Partners + Press) blijft hetzelfde omdat het
+          allemaal bewijs is. Je verandert de opener, niet het verhaal.
+        </p>
+      </div>
+
+      <!-- Site nav -->
+      <nav class="site-nav">
+        <div class="logo">solhyd</div>
+        <div class="nav-items">
+          <a>Solutions</a>
+          <a>Technology</a>
+          <a>Projects</a>
+          <a>Company</a>
+          <a>Careers</a>
+        </div>
+        <div class="nav-cta">
+          <span class="lang">EN / NL</span>
+          <span class="btn-primary">Talk to our team</span>
+        </div>
+      </nav>
+
+      <!-- Hero Variant A: Statement-first -->
+      <div class="hero-variant hero-variant-a active" data-variant="a">
+        <div class="hero">
+          <h2>Green hydrogen at industrial scale. From sunlight and air alone.</h2>
+          <p class="subhead">
+            Solhyd modules connect directly to solar PV. No water supply, no grid balancing,
+            no critical materials. Scale from 0.5 MW pilots to multi-GW programmes.
+          </p>
+          <div class="hero-ctas">
+            <button class="btn-primary">Start a project</button>
+            <button class="btn-secondary">How it works →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Variant B: Proof-first (three specific, verifiable claims) -->
+      <div class="hero-variant hero-variant-b" data-variant="b">
+        <div class="hero">
+          <div class="proof-tag">Status, december 2025</div>
+          <h2>
+            <span>World's first commercial solar hydrogen park, in build.</span>
+            <span>Built with Nippon Gases, Fluxys and Ether Energy.</span>
+            <span>2025 World Hydrogen Award.</span>
+          </h2>
+          <p class="subhead">
+            Solhyd produces green hydrogen from sunlight and air, at industrial scale.
+            No water connection. No grid balancing. No critical materials.
+          </p>
+          <div class="hero-ctas">
+            <button class="btn-primary">Start a project</button>
+            <button class="btn-secondary">See our projects →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Variant C: Project-first cinema -->
+      <div class="hero-variant hero-variant-c" data-variant="c">
+        <div class="hero">
+          <div class="hero-cinema">
+            <div class="tag">Now building · Wallonia · 2 MW</div>
+            <h2>The first solar hydrogen park in the world. Built with Solhyd.</h2>
+            <div class="ctas">
+              <button class="btn-primary">Start a project</button>
+              <button class="btn-secondary">See the case study →</button>
+            </div>
+          </div>
+        </div>
+        <div class="below-hero">
+          <p>
+            Solhyd produces green hydrogen from sunlight and the humidity in the air, at industrial scale.
+            No water connection. No grid. No critical materials. Scale from 0.5 MW pilots to multi-GW programmes.
+          </p>
+        </div>
+      </div>
+
+      <!-- Rationale callouts: per hero (only visible on home + reasoning on) -->
+      <div class="rationale-callout">
+        <strong><span class="badge">1</span>Persistent primary CTA in nav + hero</strong>
+        <p>"Talk to our team" staat in de nav (rechts) én als eerste knop in de hero. De vorige site had drie cirkels zonder duidelijke prioriteit; deze versie zegt op elk moment in de scroll wat de volgende stap is. Voor industrieel B2B is consistentie van de CTA belangrijker dan creativiteit.</p>
+      </div>
+
+      <!-- Featured project: het bewijs-anker direct na de hero -->
+      <section class="section">
+        <div class="section-label">Featured project</div>
+        <h3>The world's first commercial solar hydrogen park</h3>
+        <div class="featured-project">
+          <div class="visual">
+            <div class="badge">Wallonia · 2 MW · Q2 2026</div>
+          </div>
+          <div>
+            <h4>Solar hydrogen park, Wallonia (BE)</h4>
+            <div class="meta-row">
+              <span>2 MW solar</span><span>50 kW H₂</span><span>Operational Q2 2026</span>
+            </div>
+            <p>
+              Een consortium van Solhyd, Nippon Gases, Ether Energy en SunBuild bouwt het eerste
+              commerciële zonneparkpark waar waterstof co-located met PV wordt geproduceerd.
+              Off-take door industriële partners in chemie en mobiliteit.
+            </p>
+            <a class="link">Read the case study →</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="rationale-callout">
+        <strong><span class="badge">2</span>Featured project als bewijs-anker, geen numbers-strip</strong>
+        <p>Op de plek waar een SaaS-bedrijf een numbers-strip zou zetten ("X klanten, Y MW deployed, Z continents"), staat hier het echte project. Solhyd is nog te vroeg voor scale-cijfers om mee te pronken (2 MW versus Plug Power's honderden MW). Wat ze wél hebben is één concreet, verifieerbaar landmark met genoemde partners. Dat is sterker bewijs dan vier vanity-getallen.</p>
+        <p>Bijkomend voordeel: dit blok werkt onder alle drie de hero-varianten. Variant B noemt het in de hero zelf — hier verdiept hij het. Variants A en C introduceren het hier voor het eerst.</p>
+      </div>
+
+      <!-- 3-step "Hoe het werkt" -->
+      <section class="section">
+        <div class="section-label">Hoe het werkt</div>
+        <h3>Three steps. No water. No grid.</h3>
+        <div class="three-step">
+          <div class="step">
+            <div class="num">01</div>
+            <div class="step-visual">[ illustratie module + PV ]</div>
+            <h4>Connect to solar PV</h4>
+            <p>Solhyd modules plug directly into a solar park. No additional power conditioning required.</p>
+          </div>
+          <div class="step">
+            <div class="num">02</div>
+            <div class="step-visual">[ illustratie waterdamp → splitsing ]</div>
+            <h4>Produce hydrogen on-site</h4>
+            <p>Water vapour from the air is split using sunlight. Output: pressurised green hydrogen, no waste water.</p>
+          </div>
+          <div class="step">
+            <div class="num">03</div>
+            <div class="step-visual">[ illustratie pipeline / off-taker ]</div>
+            <h4>Deliver to off-taker</h4>
+            <p>Pipeline, tube trailer or on-site consumption. Solhyd integrates with standard hydrogen infrastructure.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="rationale-callout">
+        <strong><span class="badge">3</span>Drie stappen, visueel, niet tekstueel</strong>
+        <p>De huidige "Hoe werkt een waterstofmodule" begint zeven stappen op en stopt na stap één. Dit ontwerp commit aan drie stappen, elk met een illustratie. Visuele consistentie maakt scannen mogelijk; technische diepte zit in de Technology-pagina.</p>
+      </div>
+
+      <!-- Customer quote -->
+      <section class="section">
+        <div class="section-label">Customer voice</div>
+        <div class="customer-quote">
+          <div class="face">[ foto ]</div>
+          <div>
+            <div class="quote-text">"Solhyd levert ons de eerste echte commercieel-haalbare route naar groene waterstof zonder waterinfrastructuur."</div>
+            <div class="attribution">— Naam, Functie, Nippon Gases</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="rationale-callout">
+        <strong><span class="badge">4</span>Eén echte quote, niet drie zelf-geschreven beweringen</strong>
+        <p>Customer-voice strip moet één naam en gezicht hebben. Geen anonymous "een tevreden klant zei". Voor B2B is dit het sterkste enkele trust-signaal dat bestaat. Als Nippon of Fluxys geen quote willen geven, vraag ze om een quote namens hun engineer.</p>
+      </div>
+
+      <!-- Partners + Press -->
+      <section class="section partners-block">
+        <div class="partners-label-row">
+          <h3>Built with partners who lead their industries</h3>
+          <div class="sub">Strategic partners</div>
+        </div>
+        <div class="logo-grid">
+          <div>NIPPON GASES</div><div>FLUXYS</div><div>KU LEUVEN</div><div>ETHER ENERGY</div><div>SUNBUILD</div><div>VLAIO</div>
+        </div>
+        <div class="partners-block">
+          <div class="partners-label-row">
+            <h3>Recognised by the industry</h3>
+            <div class="sub">Awards & press</div>
+          </div>
+          <div class="logo-grid">
+            <div>WORLD H₂ AWARD</div><div>EU INVENTOR</div><div>PV MAGAZINE</div><div>DE TIJD</div><div>GASWORLD</div><div>CATALISTI</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="rationale-callout">
+        <strong><span class="badge">5</span>Twee logo-rijen, niet één</strong>
+        <p>Vandaag staan partners en pers door elkaar in een rommelige grid. Hier expliciet gescheiden: één rij voor wie ja zei (strategische partners), één rij voor wie het bevestigde (awards en pers). Twee verschillende soorten geloofwaardigheid die niet door elkaar moeten lopen.</p>
+      </div>
+
+      <!-- Footer -->
+      <footer class="site-footer">
+        <div class="cols">
+          <div>
+            <h5>Mission</h5>
+            <p class="mission">Make renewable hydrogen accessible to anyone, anywhere.</p>
+            <div style="margin-top:24px;">
+              <button class="btn-primary">Talk to our team</button>
+            </div>
+          </div>
+          <div>
+            <h5>Solutions</h5>
+            <a>For utilities</a><a>For industrial</a><a>For impact projects</a>
+          </div>
+          <div>
+            <h5>Discover</h5>
+            <a>Technology</a><a>Projects</a><a>Company</a><a>Careers</a>
+          </div>
+          <div>
+            <h5>Newsletter</h5>
+            <p style="color:#bbb; margin:0 0 10px;">Monthly project updates + technical insights, straight from our team.</p>
+            <div style="display:flex; gap:8px;">
+              <input type="text" placeholder="email" style="flex:1; background:#222; border:1px solid #333; color:#fff; padding:8px; border-radius:4px;">
+              <button class="btn-primary" style="padding:8px 14px;">Subscribe</button>
+            </div>
+          </div>
+        </div>
+        <div class="copyline">
+          <span>© 2026 Solhyd bv · BE0797.909.726 · RPR Leuven</span>
+          <span>Privacy · Terms</span>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ================================ -->
+  <!-- ========== SOLUTIONS ========== -->
+  <!-- ================================ -->
+  <section class="page" data-page="solutions">
+    <div class="browser-chrome">
+      <div class="browser-bar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="url">solhyd.eu/solutions/utilities</span>
+      </div>
+
+      <div class="page-rationale">
+        <h4>Concept-keuze Solutions</h4>
+        <p>
+          Drie audiences, drie aparte pagina's. Dit voorbeeld toont één van de drie: voor utilities en projectontwikkelaars.
+          Twee varianten van de opener: A zet de outcome bovenaan en bewijst met getallen, B leidt met een case en
+          generaliseert daarna. De rest van de pagina is identiek.
+        </p>
+      </div>
+
+      <nav class="site-nav">
+        <div class="logo">solhyd</div>
+        <div class="nav-items">
+          <a style="color:var(--accent); font-weight:600;">Solutions</a>
+          <a>Technology</a>
+          <a>Projects</a>
+          <a>Company</a>
+          <a>Careers</a>
+        </div>
+        <div class="nav-cta">
+          <span class="lang">EN / NL</span>
+          <span class="btn-primary">Talk to our team</span>
+        </div>
+      </nav>
+
+      <div class="breadcrumb">Solutions · For utilities and developers</div>
+
+      <!-- Solution variant A: outcome-led -->
+      <div class="sol-variant sol-variant-a active" data-variant="a">
+        <div class="solution-hero">
+          <div class="audience-tag">For utilities and energy developers</div>
+          <h2>Co-locate green hydrogen with your solar generation. Reduce curtailment to zero.</h2>
+          <p class="lead">
+            Solhyd modules add hydrogen production directly to your solar park. When the grid can't take it,
+            you produce hydrogen instead. No new water connection. No new grid permit. Same site, two revenue streams.
+          </p>
+        </div>
+      </div>
+
+      <!-- Solution variant B: reference-led -->
+      <div class="sol-variant sol-variant-b" data-variant="b">
+        <div class="reference-case">
+          <div class="ref-visual"></div>
+          <div class="ref-body">
+            <div class="audience-tag">For utilities and energy developers</div>
+            <h2>How Wallonia's first solar hydrogen park solves both curtailment and water scarcity.</h2>
+            <p class="lead">
+              50 kW of hydrogen-producing modules co-located with 2 MW of solar. Nippon Gases off-takes the
+              hydrogen. Below: the same approach, applied to your site.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rationale-callout">
+        <strong><span class="badge">1</span>Outcome eerst, niet productfeatures</strong>
+        <p>Een projectontwikkelaar denkt in zijn problemen (curtailment, grid-permit, water-scarcity), niet in waterstof-modules. Variant A leidt met zijn taal. Variant B leidt met een case en generaliseert daarna; werkt beter als de eerste indruk bewijs nodig heeft.</p>
+      </div>
+
+      <!-- Economics snapshot -->
+      <section class="economics-snapshot">
+        <h3>Indicatieve economics</h3>
+        <div class="econ-table">
+          <div>
+            <div class="label">CAPEX</div>
+            <div class="value">€ 1.4–1.8M / MW</div>
+            <div class="note">Inclusief modules, BOP, installatie. Schaal-afhankelijk.</div>
+          </div>
+          <div>
+            <div class="label">LCoH</div>
+            <div class="value">€ 3.5–4.5 / kg</div>
+            <div class="note">Op MW-schaal, bij standaard insolatie BE/FR.</div>
+          </div>
+          <div>
+            <div class="label">Payback</div>
+            <div class="value">7–9 jaar</div>
+            <div class="note">Afhankelijk van off-take-prijs en CO₂-bonus.</div>
+          </div>
+        </div>
+        <p style="font-size:11px; color:var(--mute); margin-top:14px; font-family:var(--mono); text-transform:uppercase; letter-spacing:0.06em;">
+          [ Placeholder: cijfers moeten geverifieerd worden met Solhyd-finance ]
+        </p>
+      </section>
+
+      <div class="rationale-callout">
+        <strong><span class="badge">2</span>Economics-snapshot in drie cijfers</strong>
+        <p>CAPEX, LCoH, payback. Geen excuses dat de cijfers ranges zijn — ranges zijn eerlijk en bouwen vertrouwen. Een projectontwikkelaar opent een spreadsheet zodra hij deze drie heeft. Zonder cijfers belt hij niet.</p>
+      </div>
+
+      <!-- Tech fit + references side by side -->
+      <section class="section">
+        <div class="tech-fit">
+          <div>
+            <div class="section-label">Technische fit</div>
+            <h3>Wanneer Solhyd past</h3>
+            <ul>
+              <li>Solar parks van 0.5 MW tot multi-GW</li>
+              <li>Locaties met &gt; 1200 zonuren/jaar</li>
+              <li>Off-taker binnen 20 km of pipeline-aansluiting</li>
+              <li>Curtailment-risico &gt; 5%</li>
+              <li>Geen waterleiding op site</li>
+            </ul>
+          </div>
+          <div>
+            <div class="section-label">References</div>
+            <h3>Vergelijkbare projecten</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+              <div class="placeholder" style="height:140px;">[ thumbnail Wallonia ]</div>
+              <div class="placeholder" style="height:140px;">[ thumbnail Bierbeek ]</div>
+              <div class="placeholder" style="height:140px;">[ thumbnail SUNNY Afrika ]</div>
+              <div class="placeholder" style="height:140px;">[ thumbnail HyperFarm ]</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sales contact CTA -->
+      <section class="section">
+        <div class="sales-contact">
+          <div class="face">[ foto ]</div>
+          <div>
+            <h4>Praat met onze project-engineer voor utilities</h4>
+            <div class="role">Naam Achternaam · Project lead, utilities</div>
+          </div>
+          <span class="btn-light">Boek een gesprek</span>
+        </div>
+      </section>
+
+      <div class="rationale-callout">
+        <strong><span class="badge">3</span>Sales-contact met naam en gezicht</strong>
+        <p>Niet "neem contact op" of "stuur een mail naar info@". Per solutions-pagina één directe contactpersoon met naam, foto en boekbare kalender. Verlaagt drempel én personaliseert direct.</p>
+      </div>
+
+      <footer class="site-footer"><div style="text-align:center; color:#666; font-family:var(--mono); font-size:10px;">[ FOOTER · zelfde als homepage ]</div></footer>
+    </div>
+  </section>
+
+  <!-- ================================ -->
+  <!-- ========== PROJECT CASE ======== -->
+  <!-- ================================ -->
+  <section class="page" data-page="case">
+    <div class="browser-chrome">
+      <div class="browser-bar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="url">solhyd.eu/projects/wallonia-solar-hydrogen-park</span>
+      </div>
+
+      <div class="page-rationale">
+        <h4>Concept-keuze project-case</h4>
+        <p>
+          De zeven bestaande projecten zijn vandaag blog-posts. Hier worden ze case studies — pagina's die
+          een Waalse projectontwikkelaar of industriële off-taker leest om te beslissen of hij belt. Format
+          is herhaalbaar: meta-strip, gallerij, stats, body met sidebar, en aan het eind een CTA.
+        </p>
+      </div>
+
+      <nav class="site-nav">
+        <div class="logo">solhyd</div>
+        <div class="nav-items">
+          <a>Solutions</a>
+          <a>Technology</a>
+          <a style="color:var(--accent); font-weight:600;">Projects</a>
+          <a>Company</a>
+          <a>Careers</a>
+        </div>
+        <div class="nav-cta">
+          <span class="lang">EN / NL</span>
+          <span class="btn-primary">Talk to our team</span>
+        </div>
+      </nav>
+
+      <div class="breadcrumb">Projects · Wallonia solar hydrogen park</div>
+
+      <div class="case-hero">
+        <div class="case-meta">
+          <span>Wallonia (BE)</span><span>2 MW solar + 50 kW H₂</span><span>Operational Q2 2026</span><span>In build</span>
+        </div>
+        <h2>The first commercial solar hydrogen park in the world.</h2>
+        <p class="lede">
+          A consortium of Solhyd, Nippon Gases, Ether Energy and SunBuild is co-locating hydrogen
+          production with conventional solar. Off-take by industrial partners in chemicals and mobility.
+        </p>
+      </div>
+
+      <div class="case-gallery">
+        <div>[ hero-foto ]</div>
+        <div>[ foto 2 ]</div>
+        <div>[ foto 3 ]</div>
+        <div>[ foto 4 ]</div>
+        <div>[ foto 5 ]</div>
+      </div>
+
+      <div class="case-stats">
+        <div><div class="number">2 MW</div><div class="label">Solar PV</div></div>
+        <div><div class="number">50 kW</div><div class="label">H₂ modules</div></div>
+        <div><div class="number">~ 12 t</div><div class="label">H₂ per jaar (Y1)</div></div>
+        <div><div class="number">4</div><div class="label">Consortium partners</div></div>
+      </div>
+
+      <div class="case-body">
+        <div class="case-text">
+          <h3>The challenge</h3>
+          <p>
+            Green hydrogen at commercial scale typically requires a water connection, grid access,
+            and significant land. The Wallonia site had access to neither water nor sufficient grid capacity.
+            The consortium needed a route to hydrogen that worked despite both constraints.
+          </p>
+          <h3 class="h3-spaced">The solution</h3>
+          <p>
+            Solhyd modules co-located with the solar park. Water comes from atmospheric humidity. Power
+            is fed directly from the PV system, bypassing grid balancing entirely. The system runs autonomously
+            during daylight hours, producing pressurised hydrogen on-site.
+          </p>
+          <h3 class="h3-spaced">Outcome</h3>
+          <p>
+            On track for commissioning Q2 2026. Expected output of approximately 12 tonnes of green hydrogen
+            in year one, with Nippon Gases as the primary off-take partner for industrial customers in the region.
+          </p>
+        </div>
+        <div class="case-sidebar">
+          <div class="info-card">
+            <h5>Project facts</h5>
+            <ul>
+              <li>Locatie: Wallonia, BE</li>
+              <li>Schaal: 2 MW solar + 50 kW H₂</li>
+              <li>Start bouw: 2025</li>
+              <li>Operationeel: Q2 2026</li>
+              <li>Lifetime: 20 jaar (verwacht)</li>
+            </ul>
+          </div>
+          <div class="info-card partners">
+            <h5>Partners</h5>
+            <div class="partner-row"><div class="l-box"></div><span>Nippon Gases</span></div>
+            <div class="partner-row"><div class="l-box"></div><span>Ether Energy</span></div>
+            <div class="partner-row"><div class="l-box"></div><span>SunBuild</span></div>
+            <div class="partner-row"><div class="l-box"></div><span>Solhyd</span></div>
+          </div>
+          <div class="info-card">
+            <h5>Press</h5>
+            <ul>
+              <li>[ PV Magazine, Nov 2025 ]</li>
+              <li>[ De Tijd, Nov 2025 ]</li>
+              <li>[ Gasworld, Q4 2025 ]</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="rationale-callout">
+        <strong><span class="badge">1</span>Meta-strip eerst, body daarna</strong>
+        <p>Een projectontwikkelaar wil in twee seconden weten: waar, hoe groot, wanneer, met wie. Daarna pas leest hij waarom. De meta-strip onder de titel beantwoordt de eerste vier vragen voor hij verder scrollt.</p>
+      </div>
+
+      <div class="rationale-callout">
+        <strong><span class="badge">2</span>Sidebar met partners, dates, press</strong>
+        <p>De body zelf is verhalend (challenge, solution, outcome). De sidebar is feitelijk (cijfers, partners, persvermeldingen). Twee leesmodi naast elkaar zodat sales-conversaties met halve aandacht-lezers ook werken.</p>
+      </div>
+
+      <section class="section" style="background:var(--soft);">
+        <div class="sales-contact">
+          <div class="face">[ foto ]</div>
+          <div>
+            <h4>Heb je een vergelijkbare site? Praat met onze project-engineer.</h4>
+            <div class="role">Naam Achternaam · Project lead, utilities</div>
+          </div>
+          <span class="btn-light">Boek een gesprek</span>
+        </div>
+      </section>
+
+      <footer class="site-footer"><div style="text-align:center; color:#666; font-family:var(--mono); font-size:10px;">[ FOOTER · zelfde als homepage ]</div></footer>
+    </div>
+  </section>
+
+  <!-- ================================ -->
+  <!-- ========== TECHNOLOGY ========== -->
+  <!-- ================================ -->
+  <section class="page" data-page="tech">
+    <div class="browser-chrome">
+      <div class="browser-bar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="url">solhyd.eu/technology</span>
+      </div>
+
+      <div class="page-rationale">
+        <h4>Concept-keuze Technology</h4>
+        <p>
+          De huidige tech-pagina is 247 woorden zonder context. Deze versie is geschreven voor engineers
+          die specs en vergelijkingen willen, en marketing-bezoekers die het verhaal willen begrijpen.
+          Animatie + specs + eerlijke vergelijking + downloads. Eerlijkheid bouwt vertrouwen sneller dan
+          claims.
+        </p>
+      </div>
+
+      <nav class="site-nav">
+        <div class="logo">solhyd</div>
+        <div class="nav-items">
+          <a>Solutions</a>
+          <a style="color:var(--accent); font-weight:600;">Technology</a>
+          <a>Projects</a>
+          <a>Company</a>
+          <a>Careers</a>
+        </div>
+        <div class="nav-cta">
+          <span class="lang">EN / NL</span>
+          <span class="btn-primary">Talk to our team</span>
+        </div>
+      </nav>
+
+      <div class="breadcrumb">Technology</div>
+
+      <div class="tech-hero">
+        <div>
+          <h2>The simplest hydrogen production we could engineer.</h2>
+          <p>
+            Solhyd modules use sunlight and atmospheric humidity to produce pressurised hydrogen,
+            on-site, without a water connection or grid balancing. Below: the animation, the specs,
+            an honest comparison, and the downloads engineers actually need.
+          </p>
+          <div style="display:flex; gap:12px;">
+            <button class="btn-primary">Download datasheet</button>
+            <button class="btn-secondary">See certifications →</button>
+          </div>
+        </div>
+        <div class="anim"></div>
+      </div>
+
+      <div class="rationale-callout">
+        <strong><span class="badge">1</span>Animatie als opening, niet als bonus</strong>
+        <p>De huidige stappen-uitleg breekt af na stap één. Hier: één lopende animatie van 45 seconden die het hele proces toont. Engineers kijken naar bewegende systemen, niet naar bullet-lists.</p>
+      </div>
+
+      <section class="section">
+        <div class="section-label">SM500 module specifications</div>
+        <h3>Specs</h3>
+        <div class="spec-table">
+          <div class="spec-row"><div class="key">Dimensions</div><div class="val">2.0 × 1.0 × 0.05 m (placeholder)</div></div>
+          <div class="spec-row"><div class="key">Weight</div><div class="val">~ 18 kg per module (placeholder)</div></div>
+          <div class="spec-row"><div class="key">Hydrogen output</div><div class="val">~ 4.2 kg H₂ / module / year @ 1000 W/m² (placeholder)</div></div>
+          <div class="spec-row"><div class="key">Output pressure</div><div class="val">~ 30 bar at module exit (placeholder)</div></div>
+          <div class="spec-row"><div class="key">Hydrogen purity</div><div class="val">&gt; 99.97% (placeholder)</div></div>
+          <div class="spec-row"><div class="key">Operating range</div><div class="val">−10°C to +50°C ambient (placeholder)</div></div>
+          <div class="spec-row"><div class="key">Lifetime</div><div class="val">20 years design lifetime (placeholder)</div></div>
+          <div class="spec-row"><div class="key">Certifications</div><div class="val">CE · IEC 62282 · ATEX zone 2 (placeholder)</div></div>
+        </div>
+      </section>
+
+      <div class="rationale-callout">
+        <strong><span class="badge">2</span>Eén lange spec-tabel, geen versplintering</strong>
+        <p>Engineers willen alles in één tabel zien voor copy-paste in een spreadsheet. Niet acht kaartjes met telkens twee specs. Saai is hier de juiste keuze.</p>
+      </div>
+
+      <section class="section">
+        <div class="section-label">Honest comparison</div>
+        <h3>Solhyd vs. alternative hydrogen production methods</h3>
+        <div class="compare-table">
+          <div class="header"></div>
+          <div class="header">Solhyd</div>
+          <div class="header">PEM electrolysis</div>
+          <div class="header">Alkaline</div>
+          <div class="header">SMR (grey)</div>
+
+          <div class="row-label">Water required</div>
+          <div class="solhyd">None (atmospheric)</div>
+          <div>~ 9 L / kg H₂</div>
+          <div>~ 9 L / kg H₂</div>
+          <div>~ 5 L / kg H₂</div>
+
+          <div class="row-label">Grid required</div>
+          <div class="solhyd">No</div>
+          <div>Yes (balancing)</div>
+          <div>Yes</div>
+          <div>Yes (process)</div>
+
+          <div class="row-label">Footprint per kW</div>
+          <div class="solhyd">~ 10 m² (placeholder)</div>
+          <div>~ 1.5 m²</div>
+          <div>~ 4 m²</div>
+          <div>~ 0.5 m²</div>
+
+          <div class="row-label">CAPEX range</div>
+          <div class="solhyd">€ 1.4–1.8M / MW</div>
+          <div>€ 1.0–1.5M / MW</div>
+          <div>€ 0.7–1.1M / MW</div>
+          <div>€ 0.3–0.5M / MW</div>
+
+          <div class="row-label">LCoH range</div>
+          <div class="solhyd">€ 3.5–4.5 / kg</div>
+          <div>€ 4–7 / kg</div>
+          <div>€ 3.5–6 / kg</div>
+          <div>€ 1.5–2.5 / kg</div>
+        </div>
+        <p style="font-size:11px; color:var(--mute); margin-top:12px; font-family:var(--mono); text-transform:uppercase; letter-spacing:0.06em;">
+          [ Cijfers moeten geverifieerd worden met Solhyd-engineering ]
+        </p>
+      </section>
+
+      <div class="rationale-callout">
+        <strong><span class="badge">3</span>Eerlijke vergelijking, inclusief waar Solhyd niet wint</strong>
+        <p>Solhyd heeft een grotere footprint per kW dan PEM en is duurder per kg dan SMR. Toon dat. Engineers wantrouwen marketing-tabellen waarin het eigen product overal wint. Eerlijkheid op één feit bouwt vertrouwen op de andere.</p>
+      </div>
+
+      <section class="section">
+        <div class="section-label">Downloads</div>
+        <h3>Resources for engineers</h3>
+        <div class="downloads">
+          <div class="download-card">
+            <div class="icon">PDF</div>
+            <h4>SM500 datasheet</h4>
+            <p>Full module specifications, dimensions, certifications.</p>
+            <div class="meta">PDF · 2.4 MB · Open</div>
+          </div>
+          <div class="download-card">
+            <div class="icon">PDF</div>
+            <h4>Integration brief</h4>
+            <p>BOP requirements, electrical interface, gas handling.</p>
+            <div class="meta">PDF · 1.8 MB · Open</div>
+          </div>
+          <div class="download-card">
+            <div class="icon">PDF</div>
+            <h4>Case study: Wallonia</h4>
+            <p>Build details, lessons learned, partner roles.</p>
+            <div class="meta">PDF · 3.1 MB · Open</div>
+          </div>
+          <div class="download-card gated">
+            <div class="icon">WP</div>
+            <h4>LCoH model (whitepaper)</h4>
+            <p>Full economic model, scenario assumptions.</p>
+            <div class="meta">Gated · Request access</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="rationale-callout">
+        <strong><span class="badge">4</span>Drie open downloads, één gated</strong>
+        <p>Drie open documenten voor goodwill en SEO. Eén gated whitepaper als lead-magneet. De ratio matters: alles open is naïef, alles gated is hostile. 3:1 is industriestandaard voor industrieel B2B.</p>
+      </div>
+
+      <footer class="site-footer"><div style="text-align:center; color:#666; font-family:var(--mono); font-size:10px;">[ FOOTER · zelfde als homepage ]</div></footer>
+    </div>
+  </section>
+
+  <!-- ================================ -->
+  <!-- ========== PROJECT-WIZARD ===== -->
+  <!-- ================================ -->
+  <section class="page" data-page="wizard">
+    <div class="browser-chrome">
+      <div class="browser-bar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="url">solhyd.eu/start-a-project</span>
+      </div>
+
+      <div class="page-rationale">
+        <h4>Concept-keuze projectformulier-wizard</h4>
+        <p>
+          Het huidige formulier heeft 42 velden, geen verplichte velden in de DOM, en 200 landen onbewerkt
+          alfabetisch. Deze versie splits in 4 stappen, met smart defaults (België bovenaan), choice-cards
+          voor categorische vragen, en velden die echt verplicht zijn ook required gemarkeerd. Mobile-first:
+          op smalle schermen één vraag per scherm in stap-modus.
+        </p>
+      </div>
+
+      <nav class="site-nav">
+        <div class="logo">solhyd</div>
+        <div class="nav-items">
+          <a>Solutions</a><a>Technology</a><a>Projects</a><a>Company</a><a>Careers</a>
+        </div>
+        <div class="nav-cta">
+          <span class="lang">EN / NL</span>
+        </div>
+      </nav>
+
+      <div class="wizard-page">
+        <div class="wizard-header">
+          <h2>Start a project</h2>
+          <p>Vier stappen. Ongeveer 5 minuten. We bellen binnen 2 werkdagen terug.</p>
+        </div>
+        <div class="progress-bar">
+          <div class="step-pill done"><span class="num">1</span>Je project</div>
+          <div class="step-pill active"><span class="num">2</span>Technische scope</div>
+          <div class="step-pill"><span class="num">3</span>Timing &amp; budget</div>
+          <div class="step-pill"><span class="num">4</span>Contact</div>
+        </div>
+
+        <div class="wizard-card">
+          <div class="step-title">Stap 2 van 4</div>
+          <h3>Technische scope</h3>
+
+          <div class="field">
+            <label>Welke toepassing? <span class="req">*</span></label>
+            <div class="choices">
+              <div class="choice selected">
+                <div class="choice-title">Research / pilot</div>
+                <div class="choice-sub">Een eerste test op kleine schaal</div>
+              </div>
+              <div class="choice">
+                <div class="choice-title">Demo / piloot project</div>
+                <div class="choice-sub">Een vol projectvoorbeeld in de echte wereld</div>
+              </div>
+              <div class="choice">
+                <div class="choice-title">Commercieel project</div>
+                <div class="choice-sub">Volledige commerciële schaal</div>
+              </div>
+              <div class="choice">
+                <div class="choice-title">Anders / weet nog niet</div>
+                <div class="choice-sub">We helpen je het te bepalen</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Verwachte schaal <span class="req">*</span></label>
+            <select>
+              <option>Selecteer schaal</option>
+              <option>&lt; 0.5 MW — research / pilot</option>
+              <option>0.5 – 2 MW — commercial / on-site</option>
+              <option>2 – 100 MW — utility scale</option>
+              <option>&gt; 100 MW — industrial scale</option>
+              <option>Weet nog niet</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Welke hardware overweeg je? (meerdere keuzes mogelijk)</label>
+            <div class="choices" style="grid-template-columns:repeat(3, 1fr); gap:6px;">
+              <div class="choice selected" style="padding:10px;">Solhyd modules</div>
+              <div class="choice selected" style="padding:10px;">Zonnepanelen</div>
+              <div class="choice" style="padding:10px;">Waterstof-opzuivering</div>
+              <div class="choice" style="padding:10px;">Compressie</div>
+              <div class="choice" style="padding:10px;">Opslag</div>
+              <div class="choice" style="padding:10px;">Andere / advies</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Voor wie produceer je de waterstof?</label>
+            <input type="text" placeholder="Bijvoorbeeld een chemisch bedrijf, mobiliteit, intern verbruik...">
+            <div class="field-help">Optioneel — helpt ons je sales-contact koppelen aan iemand die jouw sector kent.</div>
+          </div>
+
+          <div class="wizard-actions">
+            <button class="btn-back">← Stap 1</button>
+            <button class="btn-next">Volgende stap →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="rationale-callout">
+        <strong><span class="badge">1</span>Vier stappen, niet 42 velden</strong>
+        <p>De huidige form is 3500px lang single-page. Hier opgesplitst in vier visueel kleinere brokken met progress-bar. Cognitieve load gaat van overweldigend naar manageable. Dropouts halveren in industrieel B2B als deze structuur wordt gebruikt.</p>
+      </div>
+
+      <div class="rationale-callout">
+        <strong><span class="badge">2</span>Choice-cards voor categoriale vragen</strong>
+        <p>"Welke toepassing?" en "Welke hardware?" zijn keuzes uit een vaste set. Choice-cards (klikbare blokken) zijn beter dan radio-buttons of dropdowns omdat ze de opties tegelijk uitleggen. De gebruiker beslist sneller én juister.</p>
+      </div>
+
+      <div class="rationale-callout">
+        <strong><span class="badge">3</span>Smart defaults</strong>
+        <p>Schaal-dropdown begint met de meest voorkomende ranges, niet alfabetisch. Landen-dropdown (zichtbaar in stap 1) begint met België, Nederland, Duitsland, Frankrijk, daarna de rest. Top-5 van markt bovenaan halveert tijd-per-veld.</p>
+      </div>
+
+      <div class="rationale-callout">
+        <strong><span class="badge">4</span>Required en optioneel duidelijk gemarkeerd</strong>
+        <p>Asterisk en kleur voor verplichte velden. Expliciete "optioneel"-label voor open velden. Plus echt het required-attribuut in de HTML (de huidige site mist dat volledig).</p>
+      </div>
+
+      <footer class="site-footer" style="margin-top:24px;"><div style="text-align:center; color:#666; font-family:var(--mono); font-size:10px;">[ FOOTER · zelfde als homepage ]</div></footer>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // --------- Page switching ---------
+  const tabs = document.querySelectorAll('#page-tabs button');
+  const pages = document.querySelectorAll('.page');
+  const heroSelector = document.getElementById('hero-selector');
+  const solSelector = document.getElementById('sol-selector');
+  const intro = document.getElementById('intro');
+
+  function showPage(pageId) {
+    tabs.forEach(b => b.classList.toggle('active', b.dataset.page === pageId));
+    pages.forEach(p => p.classList.toggle('active', p.dataset.page === pageId));
+    heroSelector.classList.toggle('hidden', pageId !== 'home');
+    solSelector.classList.toggle('hidden', pageId !== 'solutions');
+    intro.style.display = (pageId === 'home') ? '' : 'none';
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+
+  tabs.forEach(b => b.addEventListener('click', () => showPage(b.dataset.page)));
+
+  // --------- Hero variant switching ---------
+  const heroVariants = document.querySelectorAll('.hero-variant');
+  document.getElementById('hero-variant').addEventListener('change', (e) => {
+    const v = e.target.value;
+    heroVariants.forEach(h => h.classList.toggle('active', h.dataset.variant === v));
+  });
+
+  // --------- Solutions variant switching ---------
+  const solVariants = document.querySelectorAll('.sol-variant');
+  document.getElementById('sol-variant').addEventListener('change', (e) => {
+    const v = e.target.value;
+    solVariants.forEach(s => s.classList.toggle('active', s.dataset.variant === v));
+  });
+
+  // --------- Reasoning toggle ---------
+  const reasoning = document.getElementById('reasoning');
+  reasoning.addEventListener('change', () => {
+    document.body.classList.toggle('show-rationale', reasoning.checked);
+  });
+</script>
+
+</body>
+</html>
